@@ -9,6 +9,8 @@ class Brand extends Model
     protected $fillable = [
         'name',
         'slug',
+        'image',
+
     ];
 
     public function products()

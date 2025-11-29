@@ -14,10 +14,12 @@ class BrandsSeeder extends Seeder
     public function run(): void
     {
         $brands = [
-            ['name' => 'Hario', 'slug' => 'hario'],
-            ['name' => 'DeLonghi', 'slug' => 'delonghi'],
-            ['name' => 'Fellow', 'slug' => 'fellow'],
-            ['name' => 'Bodum', 'slug' => 'bodum'],
+            ['name' => 'Synesso', 'slug' => 'synesso', 'image' => 'https://procoffeegear.com/cdn/shop/files/8_170x.svg?v=1738331102'],
+            ['name' => 'Astoria', 'slug' => 'astoria', 'image' => 'https://procoffeegear.com/cdn/shop/files/15_170x.svg?v=1738331869'],
+            ['name' => 'Puq', 'slug' => 'puq', 'image' => 'https://procoffeegear.com/cdn/shop/files/13_170x.svg?v=1738331591'],
+            ['name' => 'LaCimbali', 'slug' => 'lacimbali', 'image' => 'https://procoffeegear.com/cdn/shop/files/6_170x.svg?v=1738330940'],
+            ['name' => 'Faema', 'slug' => 'faema', 'image' => 'https://procoffeegear.com/cdn/shop/files/3_170x.svg?v=1738330559'],
+            ['name' => 'Slayer', 'slug' => 'slayer', 'image' => 'https://procoffeegear.com/cdn/shop/files/2_170x.svg?v=1738330455'],
         ];
 
         DB::table('brands')->insert($brands);

@@ -19,13 +19,6 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    public function show($id)
-    {
-        $product = Product::with(['category', 'brand', 'images'])->findOrFail($id);
-
-        return response()->json($product);
-    }
-
     public function showBySlug($slug)
     {
         $product = Product::with(['brand', 'category', 'images'])
@@ -35,70 +28,21 @@ class ProductController extends Controller
         return response()->json($product);
     }
 
-    public function byCategorySlug($slug)
+    public function featuredByCategory($slug)
     {
         $category = Category::where('slug', $slug)->firstOrFail();
 
-        $products = Product::with(['brand', 'category', 'images'])
-            ->where('category_id', $category->id)
-            ->get();
+        $subcategoryIds = $category->children()->pluck('id');
 
-        return response()->json([
-            'category' => $category->name,
-            'products' => $products,
-        ]);
-    }
+        $product = Product::with('images')
+            ->whereIn('category_id', $subcategoryIds->isNotEmpty() ? $subcategoryIds : [$category->id])
+            ->orderBy('price', 'desc')
+            ->first();
 
-    public function search($query)
-    {
-        $products = Product::with(['brand', 'category', 'images'])
-            ->where('name', 'ILIKE', "%{$query}%")
-            ->orWhere('description', 'ILIKE', "%{$query}%")
-            ->orWhereHas(
-                'brand',
-                fn($q) =>
-                $q->where('name', 'ILIKE', "%{$query}%")
-            )
-            ->get();
-
-        return response()->json($products);
-    }
-
-    public function filter(Request $request)
-    {
-        $query = Product::with(['brand', 'category', 'images']);
-
-        if ($request->filled('category_slug')) {
-            $category = Category::where('slug', $request->category_slug)->first();
-            if ($category) {
-                $query->where('category_id', $category->id);
-            }
+        if (!$product) {
+            return response()->json(['message' => 'No product found'], 404);
         }
 
-        if ($request->filled('brand_slug')) {
-            $brand = Brand::where('slug', $request->brand_slug)->first();
-            if ($brand) {
-                $query->where('brand_id', $brand->id);
-            }
-        }
-
-        if ($request->filled('min_price') && $request->filled('max_price')) {
-            $query->whereBetween('price', [(float)$request->min_price, (float)$request->max_price]);
-        }
-
-        if ($request->boolean('in_stock')) {
-            $query->where('stock', '>', 0);
-        }
-
-        $products = $query->orderBy('created_at', 'desc')->paginate(8);
-
-        return response()->json($products);
-    }
-
-    public function flashDeals()
-    {
-        return response()->json(
-            Product::with(['category', 'brand', 'images'])->whereNotNull('discount')->orderByDesc('discount')->limit(8)->get()
-        );
+        return response()->json($product);
     }
 }

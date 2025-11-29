@@ -12,6 +12,18 @@ class Category extends Model
         'parent_id'
     ];
 
+    public function allChildrenIds()
+    {
+        $ids = [];
+
+        foreach ($this->children as $child) {
+            $ids[] = $child->id;
+            $ids = array_merge($ids, $child->allChildrenIds());
+        }
+
+        return $ids;
+    }
+
     public function parent()
     {
         return $this->belongsTo(Category::class, 'parent_id');

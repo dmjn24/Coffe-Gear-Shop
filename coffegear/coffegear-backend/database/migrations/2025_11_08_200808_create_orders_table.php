@@ -13,9 +13,15 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->decimal('total price', 10, 2);
-            $table->string('status')->default('pending');
+            $table->string('customer_first_name');
+            $table->string('customer_last_name');
+            $table->string('customer_email');
+            $table->string('customer_phone')->nullable();
+            $table->string('address');
+            $table->string('city');
+            $table->string('country');
+            $table->decimal('total_price', 10, 2);
+            $table->string('payment_method');
             $table->timestamps();
         });
     }
